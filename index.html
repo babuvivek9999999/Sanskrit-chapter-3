@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>अलसकथा</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #e0f2f7;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .ad-container {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            margin: 15px 0;
+        }
+        h1 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .name-input-section, .quiz-section, .result-section {
+            display: none; /* Hide sections by default */
+        }
+        .name-input-section.active, .quiz-section.active, .result-section.active {
+            display: block;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        .input-group input[type="text"] {
+            width: calc(100% - 40px);
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1em;
+            max-width: 400px;
+        }
+        .start-btn {
+            display: block;
+            width: 180px;
+            padding: 12px 0;
+            margin: 20px auto 0;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .start-btn:hover {
+            background-color: #218838;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+        }
+        .question-number {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 1.05em;
+        }
+        .question-text {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            line-height: 1.5;
+            color: #343a40;
+        }
+        .options label {
+            display: flex; /* Use flexbox for alignment */
+            align-items: center; /* Vertically align items */
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            font-size: 1.1em;
+            background-color: #f8f8f8;
+        }
+        .options label:hover {
+            background-color: #e9ecef;
+            border-color: #cce5ff;
+        }
+        .options input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            /* vertical-align: middle; no need if using flexbox align-items */
+        }
+        .next-btn {
+            display: block;
+            width: 180px;
+            padding: 12px 0;
+            margin: 30px auto 0;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .next-btn:hover {
+            background-color: #0056b3;
+        }
+        .next-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* Feedback colors */
+        .options label.correct {
+            background-color: #d4edda; /* Light green */
+            border-color: #28a745;
+        }
+        .options label.incorrect {
+            background-color: #f8d7da; /* Light red */
+            border-color: #dc3545;
+        }
+
+        .result-section {
+            text-align: center;
+            padding: 20px;
+            border: 2px solid #007bff;
+            border-radius: 10px;
+            background-color: #e7f7ff;
+        }
+        .result-section h2 {
+            color: #007bff;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        .result-section p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        .result-section p strong {
+            color: #343a40;
+        }
+        .result-section .score-detail {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .result-section .score-detail.correct-count { color: #28a745; }
+        .result-section .score-detail.incorrect-count { color: #dc3545; }
+        .result-section .score-detail.unanswered-count { color: #ffc107; }
+        .restart-btn {
+            background-color: #6c757d;
+            margin-top: 30px;
+        }
+        .restart-btn:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Ad Container -->
+    <div class="ad-container" id="top-ad">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '4b505c9273cf9161c278efee028f35e2',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/4b505c9273cf9161c278efee028f35e2/invoke.js"></script>
+    </div>
+
+    <div class="container">
+        <h1>अलसकथा</h1>
+
+        <div id="nameInputSection" class="name-input-section active">
+            <div class="input-group">
+                <label for="userName">अपना नाम दर्ज करें:</label>
+                <input type="text" id="userName" placeholder="अपना नाम यहाँ लिखें" required>
+            </div>
+            <button id="startButton" class="start-btn">क्विज शुरू करें</button>
+        </div>
+
+        <div id="quizSection" class="quiz-section">
+            <div class="question-block">
+                <span class="question-number" id="currentQuestionNumber"></span>
+                <p class="question-text" id="questionText"></p>
+                <form id="quizForm">
+                    <div class="options" id="optionsContainer">
+                        <!-- Options will be loaded here by JavaScript -->
+                    </div>
+                    <button type="button" id="nextButton" class="next-btn">अगला प्रश्न</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="resultSection" class="result-section">
+            <h2>क्विज परिणाम</h2>
+            <p><strong>परीक्षार्थी:</strong> <span id="displayUserName"></span></p>
+            <p class="score-detail correct-count">सही उत्तर: <span id="correctCount">0</span></p>
+            <p class="score-detail incorrect-count">गलत उत्तर: <span id="incorrectCount">0</span></p>
+            <p class="score-detail unanswered-count">छोड़े गए प्रश्न: <span id="unansweredCount">0</span></p>
+            <button id="restartButton" class="next-btn restart-btn">पुनः प्रयास करें</button>
+        </div>
+    </div>
+
+    <!-- Bottom Ad Container -->
+    <div class="ad-container" id="bottom-ad">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '4b505c9273cf9161c278efee028f35e2',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/4b505c9273cf9161c278efee028f35e2/invoke.js"></script>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "अलसकथा पाठः कस्मात् ग्रंथात् संकलितः अस्ति?",
+                options: ["A) नीतिश्लोकाः", "B) पुरुषपरीक्षा", "C) भारतमहिमा", "D) संस्कृत साहित्य"],
+                answer: "B"
+            },
+            {
+                q: "अलसकथायाः रचयिता कः अस्ति?",
+                options: ["A) कालिदासः", "B) विद्यापतिः", "C) वाल्मीकिः", "D) व्यासः"],
+                answer: "B"
+            },
+            {
+                q: "विद्यापतिः कः आसीत्?",
+                options: ["A) हिंदी कविः", "B) मैथिल कविः", "C) बंगाली कविः", "D) अंग्रेजी कविः"],
+                answer: "B"
+            },
+            {
+                q: "अलसकथा कस्मिन् दोषे निरूपणं करोति?",
+                options: ["A) क्रोधे", "B) लोभे", "C) आलस्ये", "D) मदये"],
+                answer: "C"
+            },
+            {
+                q: "पुरुषपरीक्षेति ग्रन्थः कस्मिन् भाषायां लिखितः अस्ति?",
+                options: ["A) हिंदीभाषायाम्", "B) संस्कृतभाषायाम्", "C) मैथिलीभाषायाम्", "D) आंग्लभाषायाम्"],
+                answer: "B"
+            },
+            {
+                q: "कस्य संरक्षणे मिथिलायाम् अलसाः सुखेन जीवन्ति स्म?",
+                options: ["A) जनकस्य", "B) रामस्य", "C) वीरेश्वरस्य", "D) कृष्णस्य"],
+                answer: "C"
+            },
+            {
+                q: "वीरेश्वरः कः आसीत्?",
+                options: ["A) राजा", "B) मंत्री", "C) सेनापतिः", "D) पुरोहितः"],
+                answer: "B"
+            },
+            {
+                q: "वीरेश्वरः कीदृशः आसीत्?",
+                options: ["A) कृपणः", "B) लोभी", "C) दानशीलः कारुणिकः च", "D) अहंकारी"],
+                answer: "C"
+            },
+            {
+                q: "अलसेभ्यः अन्नवस्त्रौ कः ददाति स्म?",
+                options: ["A) राजा", "B) वीरेश्वरः", "C) धनीकः", "D) सेवकः"],
+                answer: "B"
+            },
+            {
+                q: "अलसाः कं दृष्ट्वा पलायितुं प्रवृत्ताः?",
+                options: ["A) जलम्", "B) अग्निम्", "C) चोरम्", "D) राजपुरुषान्"],
+                answer: "B"
+            },
+            {
+                q: "चतुर्णां अलसानां वार्तालापं कः शृणोति स्म?",
+                options: ["A) वीरेश्वरः", "B) एकः तपस्वी पुरुषः", "C) एकः सेवकः", "D) एकः धूर्तः"],
+                answer: "B"
+            },
+            {
+                q: "प्रथमेण अलसेन किम् उक्तम्?",
+                options: ["A) अहो! जलम् अस्ति।", "B) अहो! कथमयं कोलाहलः", "C) अहो! अग्निः लगितः अस्ति।", "D) अहो! कोऽपि नास्ति।"],
+                answer: "B"
+            },
+            {
+                q: "द्वितीयेन अलसेन किम् उक्तम्?",
+                options: ["A) जलम् आनय।", "B) वस्त्रम् आनय।", "C) तर्कीयते यत् गृहे अग्निः लगितः अस्ति।", "D) भोजनं देहि।"],
+                answer: "C"
+            },
+            {
+                q: "तृतीयेन अलसेन किम् उक्तम्?",
+                options: ["A) कोऽपि जलं न ददाति।", "B) कोऽपि धार्मिकः नास्ति, योऽस्मान् जलार्द्रवस्त्रैः प्रावृणोति।", "C) कोऽपि भोजनं न ददाति।", "D) कोऽपि वस्त्रं न ददाति।"],
+                answer: "B"
+            },
+            {
+                q: "चतुर्थेन अलसेन किम् उक्तम्?",
+                options: ["A) अये वाचालाः! कियद् वचनानि वक्तुं शक्नुथ?", "B) अये! जलम् आनय。", "C) अये! भोजनं देहि。", "D) अये! गच्छामः。"],
+                answer: "A"
+            },
+            {
+                q: "कति पुरुषाः सुप्ताः आसन्?",
+                options: ["A) द्वौ", "B) त्रयः", "C) चत्वारः", "D) पञ्च"],
+                answer: "C"
+            },
+            {
+                q: "आलस्यं हि मनुष्यणां किं भवति?",
+                options: ["A) मित्रम्", "B) महान् शत्रुः", "C) बन्धुः", "D) सहायकः"],
+                answer: "B"
+            },
+            {
+                q: "मिथिलायाम् कः मंत्री आसीत्?",
+                options: ["A) रामेश्वरः", "B) महेश्वरः", "C) वीरेश्वरः", "D) परमेश्वरः"],
+                answer: "C"
+            },
+            {
+                q: "अलसकथा पाठे कस्य महत्त्वं वर्णितम् अस्ति?",
+                options: ["A) आलस्यस्य", "B) क्रोधस्य", "C) परिश्रमस्य", "D) लोभस्य"],
+                answer: "C"
+            },
+            {
+                q: "अलसशालायाम् अग्निं दृष्ट्वा के पलायिताः?",
+                options: ["A) वास्तविक अलसाः", "B) धूर्ताः", "C) मंत्री", "D) सेवक"],
+                answer: "B"
+            },
+            {
+                q: "कः स्वोदरपूर्त्यर्थं परिश्रमं न करोति?",
+                options: ["A) ज्ञानी", "B) आलसी", "C) कर्मठः", "D) धनी"],
+                answer: "B"
+            },
+            {
+                q: "अलसाः कीदृशाः भवन्ति?",
+                options: ["A) परिश्रमी", "B) कर्महीनाः", "C) बुद्धिमान्", "D) बलवान्"],
+                answer: "B"
+            },
+            {
+                q: "अलसकथा पाठे कं दोषं निवारयितुं प्रेरणा दत्ता अस्ति?",
+                options: ["A) अहंकारम्", "B) क्रोधम्", "C) आलस्यम्", "D) लोभम्"],
+                answer: "C"
+            },
+            {
+                q: "अलसपुरुषाणां भोजनं वस्त्रं च कः प्रदाति स्म?",
+                options: ["A) राजा", "B) मंत्री वीरेश्वरः", "C) पड़ोसी", "D) सेवक"],
+                answer: "B"
+            },
+            {
+                q: "धूर्ताः किं कृत्वा भोजनं गृह्णन्ति स्म?",
+                options: ["A) परिश्रमं कृत्वा", "B) प्रार्थनां कृत्वा", "C) कृत्रिमम् आलस्यं प्रदर्श्य", "D) चोरीं कृत्वा"],
+                answer: "C"
+            },
+            {
+                q: "अलसशालायां केन अग्निः स्थापितः?",
+                options: ["A) मंत्रीणा", "B) धूर्तैः", "C) नियुक्तपुरुषैः", "D) अलसैः"],
+                answer: "C"
+            },
+            {
+                q: "कस्मिन् समाजे आलस्यं दोषत्वेन परिगण्यते?",
+                options: ["A) राजसमाजे", "B) गुरुसमाजे", "C) सर्वेषु समाजेषु", "D) मित्रसमाजे"],
+                answer: "C"
+            },
+            {
+                q: "अलसकथा पाठः कं संदेशं ददाति?",
+                options: ["A) क्रोधः श्रेयस्करः", "B) लोभः श्रेष्ठः", "C) परिश्रमः एव सफलतायाः मूलम् अस्ति।", "D) आलस्यं सुखदायकम् अस्ति。"],
+                answer: "C"
+            },
+            {
+                q: "'गतिः स्त्रीणाम्' इति श्लोकांशे किं प्रदर्शितम् अस्ति?",
+                options: ["A) स्त्रीणां धनं गतिः", "B) स्त्रीणां पतिः एव गतिः", "C) स्त्रीणां पुत्रः गतिः", "D) स्त्रीणां घरं गतिः"],
+                answer: "B"
+            },
+            {
+                q: "'बालानां जननी' इत्यनेन कस्य गतिः उक्तम्?",
+                options: ["A) वृद्धानाम्", "B) बालकानाम्", "C) धनिनाम्", "D) दरिद्राणाम्"],
+                answer: "B"
+            },
+            {
+                q: "'अलसानां का गतिः?'",
+                options: ["A) धनिकः", "B) राजा", "C) कारुणिकः", "D) सेवकः"],
+                answer: "C"
+            },
+            {
+                q: "'सत्कृत्य' इति पदस्य अर्थः किम्?",
+                options: ["A) निंदापूर्वकम्", "B) आदरपूर्वकम्", "C) क्रोधपूर्वकम्", "D) उपेक्षापूर्वकम्"],
+                answer: "B"
+            },
+            {
+                q: "'विद्यते' इति पदस्य अर्थः किम्?",
+                options: ["A) नहीं है", "B) होता है", "C) देखता है", "D) सुनता है"],
+                answer: "B"
+            },
+            {
+                q: "'वह्निः' इति शब्दस्य पर्यायः किम्?",
+                options: ["A) जलम्", "B) वायुः", "C) अग्निः", "D) पृथ्वी"],
+                answer: "C"
+            },
+            {
+                q: "'कोलाहलः' इति पदस्य अर्थः किम्?",
+                options: ["A) शांति", "B) शोर", "C) संगीत", "D) वार्तालाप"],
+                answer: "B"
+            },
+            {
+                q: "'तर्कीयते' इति पदस्य अर्थः किम्?",
+                options: ["A) देखा जाता है", "B) सोचा जाता है", "C) अनुमान किया जाता है", "D) सुना जाता है"],
+                answer: "C"
+            },
+            {
+                q: "'प्रावृणोति' इति पदस्य अर्थः किम्?",
+                options: ["A) खोलता है", "B) ढकता है", "C) हटाता है", "D) फेंकता है"],
+                answer: "B"
+            },
+            {
+                q: "'वाचालाः' इति पदस्य अर्थः किम्?",
+                options: ["A) कम बोलने वाले", "B) मौन रहने वाले", "C) अधिक बोलने वाले", "D) चुप रहने वाले"],
+                answer: "C"
+            },
+            {
+                q: "'बृहन्ति' इति पदस्य अर्थः किम्?",
+                options: ["A) छोटा", "B) कम", "C) अधिक", "D) बराबर"],
+                answer: "C"
+            },
+            {
+                q: "'शत्रुः' इति पदस्य विलोमपदम् किम्?",
+                options: ["A) मित्रम्", "B) विरोधी", "C) दासः", "D) राजा"],
+                answer: "A"
+            },
+            {
+                q: "'पतिः' इति शब्दस्य पर्यायः किम्?",
+                options: ["A) पुत्रः", "B) स्वामी", "C) पिता", "D) भ्राता"],
+                answer: "B"
+            },
+            {
+                q: "'जननी' इति शब्दस्य पर्यायः किम्?",
+                options: ["A) पिता", "B) पुत्रः", "C) माता", "D) भ्राता"],
+                answer: "C"
+            },
+            {
+                q: "'जन्तुषु' इति पदस्य अर्थः किम्?",
+                options: ["A) वृक्षों में", "B) जीवों में", "C) पत्थरों में", "D) जल में"],
+                answer: "B"
+            },
+            {
+                q: "'निर्धनाय' इति पदस्य विभक्तिः का?",
+                options: ["A) प्रथमा", "B) द्वितीया", "C) तृतीया", "D) चतुर्थी"],
+                answer: "D"
+            },
+            {
+                q: "'करुणा' इति शब्दस्य विशेषणम् किम्?",
+                options: ["A) करुणावान्", "B) कारुणिकः", "C) कारुणी", "D) करुणायितम्"],
+                answer: "B"
+            },
+            {
+                q: "'बहुधनः' इति पदस्य विलोमपदम् किम्?",
+                options: ["A) धनी", "B) निर्धनः", "C) बलवान्", "D) ज्ञानवान्"],
+                answer: "B"
+            },
+            {
+                q: "'आलस्येन' इति पदे का विभक्तिः?",
+                options: ["A) प्रथमा", "B) द्वितीया", "C) तृतीया", "D) चतुर्थी"],
+                answer: "C"
+            },
+            {
+                q: "अलसशालायाम् अग्निं दृष्ट्वा के अलसाः न पलायिताः?",
+                options: ["A) धूर्ताः", "B) वास्तविक अलसाः", "C) मंत्री", "D) सेवक"],
+                answer: "B"
+            },
+            {
+                q: "'स्वजातिषु' इति पदस्य अर्थः किम्?",
+                options: ["A) दूसरे की जाति में", "B) अपनी जाति में", "C) पशुओं की जाति में", "D) मनुष्यों की जाति में"],
+                answer: "B"
+            },
+            {
+                q: "'सुखेन' इति पदस्य विलोमपदम् किम्?",
+                options: ["A) आनंदेन", "B) दुःखेन", "C) हसेन", "D) क्रोदेन"],
+                answer: "B"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let correctAnswersCount = 0;
+        let incorrectAnswersCount = 0;
+        let unansweredQuestionsCount = 0;
+        let userName = "";
+        let hasAnsweredCurrentQuestion = false; // Flag to track if the current question has been answered
+
+        // DOM elements
+        const nameInputSection = document.getElementById('nameInputSection');
+        const quizSection = document.getElementById('quizSection');
+        const resultSection = document.getElementById('resultSection');
+        const userNameInput = document.getElementById('userName');
+        const startButton = document.getElementById('startButton');
+        const currentQuestionNumber = document.getElementById('currentQuestionNumber');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const nextButton = document.getElementById('nextButton');
+        const displayUserName = document.getElementById('displayUserName');
+        const correctCount = document.getElementById('correctCount');
+        const incorrectCount = document.getElementById('incorrectCount');
+        const unansweredCount = document.getElementById('unansweredCount');
+        const restartButton = document.getElementById('restartButton');
+
+        // Event Listeners
+        startButton.addEventListener('click', startQuiz);
+        nextButton.addEventListener('click', moveToNextQuestion);
+        restartButton.addEventListener('click', resetQuiz);
+
+        function startQuiz() {
+            userName = userNameInput.value.trim();
+            if (userName === "") {
+                alert("कृपया क्विज शुरू करने से पहले अपना नाम दर्ज करें।");
+                return;
+            }
+
+            nameInputSection.classList.remove('active');
+            quizSection.classList.add('active');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            hasAnsweredCurrentQuestion = false;
+
+            if (currentQuestionIndex < questions.length) {
+                const qData = questions[currentQuestionIndex];
+                currentQuestionNumber.textContent = `प्रश्न ${currentQuestionIndex + 1} / ${questions.length}`;
+                questionText.textContent = qData.q;
+                optionsContainer.innerHTML = ''; // Clear previous options
+
+                qData.options.forEach((option, index) => {
+                    const optionId = `q${currentQuestionIndex}-option${index}`; // Unique ID for input
+                    const label = document.createElement('label');
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `q${currentQuestionIndex}`;
+                    input.value = option.charAt(0); // Assuming options are A), B), C), D)
+                    input.id = optionId; // Assign ID to input
+
+                    label.htmlFor = optionId; // Link label to input via 'for' attribute
+                    label.appendChild(input);
+                    label.appendChild(document.createTextNode(option));
+
+                    // Add an event listener to the LABEL for selection and feedback
+                    label.addEventListener('click', (e) => {
+                        // Ensure click on label also selects the radio button
+                        if (e.target.type !== 'radio') {
+                            input.checked = true;
+                        }
+                        handleAnswer(input, qData.answer);
+                    });
+
+                    // Add event listener directly to input for consistency, though label's click will trigger it
+                    input.addEventListener('change', () => handleAnswer(input, qData.answer));
+
+                    optionsContainer.appendChild(label);
+                });
+            } else {
+                displayResults();
+            }
+        }
+
+        function handleAnswer(selectedInput, correctAnswer) {
+            if (hasAnsweredCurrentQuestion) return; // Prevent changing answer or re-calculating score for the same question
+
+            hasAnsweredCurrentQuestion = true;
+
+            const selectedLabel = selectedInput.closest('label');
+            const selectedValue = selectedInput.value;
+
+            // Mark the selected answer
+            if (selectedValue === correctAnswer) {
+                selectedLabel.classList.add('correct');
+                correctAnswersCount++;
+            } else {
+                selectedLabel.classList.add('incorrect');
+                incorrectAnswersCount++;
+                // Also highlight the correct answer
+                const allOptions = optionsContainer.querySelectorAll('input[type="radio"]');
+                allOptions.forEach(input => {
+                    if (input.value === correctAnswer) {
+                        input.closest('label').classList.add('correct');
+                    }
+                });
+            }
+
+            // Disable all radio buttons after an answer is chosen
+            optionsContainer.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.disabled = true;
+            });
+        }
+
+        function moveToNextQuestion() {
+            // If the current question was not answered (i.e., 'Next' was clicked without selecting an option)
+            if (!hasAnsweredCurrentQuestion && currentQuestionIndex < questions.length) {
+                unansweredQuestionsCount++;
+            }
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function displayResults() {
+            quizSection.classList.remove('active');
+            resultSection.classList.add('active');
+
+            displayUserName.textContent = userName;
+            correctCount.textContent = correctAnswersCount;
+            incorrectCount.textContent = incorrectAnswersCount;
+            unansweredCount.textContent = unansweredQuestionsCount;
+        }
+
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            correctAnswersCount = 0;
+            incorrectAnswersCount = 0;
+            unansweredQuestionsCount = 0;
+            userName = "";
+            hasAnsweredCurrentQuestion = false;
+
+            userNameInput.value = ""; // Clear name input
+            resultSection.classList.remove('active');
+            nameInputSection.classList.add('active'); // Go back to name input
+        }
+
+        // Initial state: show name input section
+        nameInputSection.classList.add('active');
+    </script>
+</body>
+</html>
